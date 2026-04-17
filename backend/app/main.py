@@ -6,6 +6,7 @@ from app.core.config import settings
 from app.core.database import create_tables
 from app.routes import auth, projects, plans
 from app.routes import subscriptions
+from app.routes import features
 
 app = FastAPI(
     title="OpenBuild AI API",
@@ -28,6 +29,7 @@ app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(plans.router)
 app.include_router(subscriptions.router)
+app.include_router(features.router)
 
 
 @app.get("/")

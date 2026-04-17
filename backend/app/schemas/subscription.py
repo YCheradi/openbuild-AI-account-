@@ -27,7 +27,7 @@ class SubscriptionResponse(BaseModel):
     used_generations_this_month: int
     renewal_date: datetime
     created_at: datetime
-    updated_at: datetime
+    updated_at: Optional[datetime] = None
     
     class Config:
         from_attributes = True
