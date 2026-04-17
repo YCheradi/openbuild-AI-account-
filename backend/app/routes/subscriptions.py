@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.permissions import require_admin
 from app.models.subscription import SubscriptionPlan
-from app.models.user import User
 from app.routes.auth import get_current_user
 from app.schemas.subscription import (
     PlanFeatureResponse,

@@ -3,10 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime
 
 from app.core.config import settings
-from app.core.database import create_tables
 from app.routes import auth, projects, plans
 from app.routes import subscriptions
 from app.routes import features
+from app.routes import payments
 
 app = FastAPI(
     title="OpenBuild AI API",
@@ -30,6 +30,7 @@ app.include_router(projects.router)
 app.include_router(plans.router)
 app.include_router(subscriptions.router)
 app.include_router(features.router)
+app.include_router(payments.router)
 
 
 @app.get("/")
@@ -49,12 +50,6 @@ def health_check():
         "status": "healthy",
         "timestamp": datetime.utcnow().isoformat()
     }
-
-
-@app.on_event("startup")
-def startup_event():
-    """Create database tables on startup"""
-    create_tables()
 
 
 if __name__ == "__main__":

@@ -60,16 +60,21 @@ class SubscriptionService:
         return features
 
     @staticmethod
-    def reset_monthly_usage_if_needed(db: Session, subscription: Subscription) -> Subscription:
+    def renew_subscription_if_needed(db: Session, subscription: Subscription) -> Subscription:
         now = datetime.utcnow()
         renewal_date = subscription.renewal_date.replace(tzinfo=None) if subscription.renewal_date.tzinfo else subscription.renewal_date
         if renewal_date <= now:
             subscription.used_generations_this_month = 0
             subscription.renewal_date = now + timedelta(days=30)
+            subscription.status = SubscriptionStatus.ACTIVE
             db.add(subscription)
             db.commit()
             db.refresh(subscription)
         return subscription
+
+    @staticmethod
+    def reset_monthly_usage_if_needed(db: Session, subscription: Subscription) -> Subscription:
+        return SubscriptionService.renew_subscription_if_needed(db, subscription)
 
     @staticmethod
     def get_current_subscription(db: Session, user: User) -> Subscription:
@@ -79,7 +84,7 @@ class SubscriptionService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Subscription not found"
             )
-        return SubscriptionService.reset_monthly_usage_if_needed(db, subscription)
+        return SubscriptionService.renew_subscription_if_needed(db, subscription)
 
     @staticmethod
     def create_or_update_subscription(db: Session, user: User, plan_data: SubscriptionCreate | SubscriptionUpdate) -> Subscription:
@@ -124,6 +129,7 @@ class SubscriptionService:
     @staticmethod
     def increment_generation_usage(db: Session, user: User) -> Subscription:
         subscription = SubscriptionService.get_current_subscription(db, user)
+        subscription = SubscriptionService.renew_subscription_if_needed(db, subscription)
         if subscription.status != SubscriptionStatus.ACTIVE:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

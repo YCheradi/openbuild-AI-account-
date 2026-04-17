@@ -1,12 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
-from jose import JWTError
 
 from app.core.database import get_db
-from app.core.config import settings
 from app.core.security import decode_token
-from app.schemas.user import UserCreate, UserLogin, UserResponse, Token
+from app.schemas.user import Token, UserCreate, UserLogin, UserResponse
 from app.services.auth_service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -23,20 +21,16 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     
-    try:
-        payload = decode_token(credentials.credentials)
-        if payload is None:
-            raise credentials_exception
-            
-        email: str = payload.get("sub")
-        user_id: int = payload.get("user_id")
-        
-        if email is None or user_id is None:
-            raise credentials_exception
-            
-    except JWTError:
+    payload = decode_token(credentials.credentials)
+    if payload is None:
         raise credentials_exception
-    
+
+    email: str = payload.get("sub")
+    user_id: int = payload.get("user_id")
+
+    if email is None or user_id is None:
+        raise credentials_exception
+
     user = AuthService.get_user_by_id(db, user_id)
     if user is None:
         raise credentials_exception
